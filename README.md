@@ -11,8 +11,10 @@ When a service breaks, the facts usually end up scattered across chat messages. 
 - **Require a root cause** before an incident can be resolved.
 - **Keep a timeline:** status changes are recorded automatically and responders add notes.
 - **Find incidents** by searching title, service or owner, filtering by status and severity, sorting by start time (newest or oldest first), and paging through results. Filters are kept in the URL, so a filtered view can be shared.
+- **Copy a summary** of an incident as plain text, ready to paste into a chat or a ticket. It includes the root cause once the incident is resolved.
 - **See a dashboard** with active incidents, average time to resolve, and the most affected services in the last 30 days.
 - **Edit or delete** an incident, with a confirmation step before deleting.
+- **Use it anywhere:** the layout adapts to phones, follows the system's light or dark theme, and works with a keyboard alone.
 
 ## Screenshots
 
@@ -20,15 +22,17 @@ When a service breaks, the facts usually end up scattered across chat messages. 
 
 ![Incident detail with timeline](docs/screenshots/incident-detail.png)
 
-| Incident list | Report form |
+![Incident list in the dark theme](docs/screenshots/incident-list.png)
+
+| Report form | Incident list on a phone |
 | --- | --- |
-| ![Incident list](docs/screenshots/incident-list.png) | ![Report form](docs/screenshots/report-form.png) |
+| ![Report form](docs/screenshots/report-form.png) | ![Incident list on a phone](docs/screenshots/incident-list-phone.png) |
 
 ## Technologies
 
 | Layer | Tools |
 | --- | --- |
-| Frontend | React 19, React Router 7, Vite, plain CSS |
+| Frontend | React 19, React Router 7, Vite, plain CSS, IBM Plex fonts (self-hosted) |
 | Backend | Node.js, Express 5, Zod, Helmet, CORS |
 | Database | MongoDB 7 with Mongoose 9 |
 | Testing | Vitest, Supertest |
@@ -120,7 +124,7 @@ MongoDB must be running (`docker compose up -d`). The API tests use a real Mongo
 
 The tests cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers and database outages.
 
-The React screens were checked in a real browser during development: reporting, updating, resolving, reopening, deleting, search and filters, error states, and a 390px wide mobile view. Those browser checks are not part of the repository.
+The React screens were checked in a real browser during development: reporting, updating, resolving, reopening, deleting, search and filters, error states, and page widths from 320px to 1280px. The pages were also scanned with axe-core in the light and dark themes, which found no accessibility violations. Those browser checks are not part of the repository.
 
 ## API
 
@@ -149,6 +153,7 @@ Status codes used: `400` invalid input, `404` not found, `409` status change not
 - There is no login. Names are typed by the user, so this is only suitable for a trusted, private network.
 - There is no rate limiting.
 - Screens do not update live; reload to see another person's changes.
+- A status change made from an out-of-date screen still goes through if that step is still allowed. The server compares the status with the one it has just read, not with the one the user was looking at.
 - Edits to the title, severity and other details are not recorded in the timeline, and if two people edit at once the last save wins.
 - The start time cannot be changed after reporting.
 - The timeline has no size limit and is loaded in full.
@@ -156,12 +161,11 @@ Status codes used: `400` invalid input, `404` not found, `409` status change not
 
 ## AI development experience
 
-<!-- ARPAN: fill this in from what you actually did with Code0, then delete this comment. -->
+The first version of this application was generated with Claude Code (Anthropic). After that, I used Code0 for the four tasks below. The final redesign of the interface (layout, colours, dark theme and phone view) was also done with Claude Code, not Code0. For the code changes, Code0 proposed a plan or listed the gaps first, then made the change on a separate branch. Claude Code suggested the tasks and prompts, reviewed each result, and ran the checks listed under "What was verified".
 
-The first version of this application was generated with Claude Code (Anthropic). I then used Code0 for the tasks below and checked each result myself.
-
-| # | Task | How Code0 helped | What I verified | Outcome |
+| # | Task | How Code0 helped | What was verified (with Claude Code) | Outcome |
 | --- | --- | --- | --- | --- |
-| 1 | _to fill_ | | | |
-| 2 | _to fill_ | | | |
-| 3 | _to fill_ | | | |
+| 1 | **Understand the application:** trace what happens when a user resolves an incident | Explained the flow file by file, from the React button to the MongoDB update and back, and what happens when two people change the status at once. It pointed out that a change made from an out-of-date screen is not always caught. | Compared the explanation with the code. It was correct, but left out some error responses (such as 413 for a request that is too large). In a browser, resolving sent one `PATCH` request that returned 200, and a step that was no longer allowed was refused in a second, out-of-date tab. I then wrote the flow down in my own words to check that I understood it. One point needed refining: the final update only checks that the status has not changed, not every field. | No code change. The out-of-date screen problem is now listed under Known limitations. |
+| 2 | **Extend the API and list page:** sort incidents by newest or oldest first | Planned the change, then added the validation, the database sort, the dropdown and three API tests. | Reviewed the diff. In a browser, the order flipped and stayed after a refresh. `?sort=abc` returned a 400 error that names the allowed values. I can also explain why the sort uses `_id` as a tie-breaker: without it, two incidents with the same start time could swap places between pages, so one could appear twice or be skipped. | Merged. Code0 had not updated this README, so that was done in a separate commit. |
+| 3 | **Build a component:** the "Copy summary" button | Planned and built a text function and a separate button component, including the "Copied" message and an error when the clipboard is not available. | Reviewed the code. In a browser, copied an open and a resolved incident: only the resolved one included a root cause. The error appeared when the clipboard was missing or blocked. | Merged. It has no automated test, because the client has no test setup. |
+| 4 | **Write tests:** editing an incident | Listed which behaviours of the edit route were not tested, then added five tests: status and start time cannot be edited, the 120-character title limit (two tests), and an unknown id. | Loosened the validation rule on purpose: the status and start-time tests failed, as they should. After undoing that, all 38 tests passed. | Merged. The API now has 38 tests. Code0 also listed cases that are still untested, such as an invalid severity in an edit. |
