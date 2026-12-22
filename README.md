@@ -116,7 +116,7 @@ npm test
 npm run lint
 ```
 
-The API tests run against a real, temporary MongoDB, so they do not touch your data. The first run downloads a MongoDB binary and takes longer. They cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers and database outages.
+The API tests run against a real, temporary MongoDB, so they do not touch your data. The first run downloads a MongoDB binary (several hundred MB), so it can take a few minutes. They cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers and database outages.
 
 The React screens were checked in a real browser during development: reporting, updating, resolving, reopening, deleting, search and filters, error states, and a 390px wide mobile view. Those browser checks are not part of the repository.
 
