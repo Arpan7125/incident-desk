@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { SEVERITIES } from '../constants.js';
 import { toDateTimeInput } from '../utils/format.js';
 import { ErrorMessage } from './Feedback.jsx';
 import Field from './Field.jsx';
+import SeverityPicker from './SeverityPicker.jsx';
 
 const emptyValues = () => ({
   title: '',
@@ -27,11 +27,17 @@ export default function IncidentForm({ incident, submitLabel, onSubmit, onCancel
   const [error, setError] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
+  // Every control has a name that matches its key in `values`.
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+  }
+
   const fieldProps = (name) => ({
     name,
     value: values[name],
     error: error?.fieldErrors[name],
-    onChange: (event) => setValues((current) => ({ ...current, [name]: event.target.value })),
+    onChange: handleChange,
   });
 
   async function handleSubmit(event) {
@@ -49,7 +55,6 @@ export default function IncidentForm({ incident, submitLabel, onSubmit, onCancel
 
   return (
     <form className="card form" onSubmit={handleSubmit}>
-      {error && <ErrorMessage error={error} />}
 
       <Field label="Title" required maxLength={120} placeholder="What is broken?" {...fieldProps('title')} />
       <Field
@@ -67,15 +72,10 @@ export default function IncidentForm({ incident, submitLabel, onSubmit, onCancel
         <Field label="Owner" required maxLength={60} placeholder="Who is leading the fix?" {...fieldProps('owner')} />
       </div>
 
-      <div className="form__row">
-        <Field label="Severity" as="select" {...fieldProps('severity')}>
-          {SEVERITIES.map(({ value, label, meaning }) => (
-            <option key={value} value={value}>
-              {label} – {meaning}
-            </option>
-          ))}
-        </Field>
-        {isNew && (
+      <SeverityPicker value={values.severity} onChange={handleChange} />
+
+      {isNew && (
+        <div className="form__row">
           <Field
             label="Started at"
             type="datetime-local"
@@ -83,10 +83,13 @@ export default function IncidentForm({ incident, submitLabel, onSubmit, onCancel
             max={toDateTimeInput(new Date())}
             {...fieldProps('startedAt')}
           />
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="actions">
+      {/* Next to the button, so it is on screen after a failed submit on a phone. */}
+      {error && <ErrorMessage error={error} />}
+
+      <div className="actions form__footer">
         <button type="submit" className="button button--primary" disabled={isSaving}>
           {isSaving ? 'Saving…' : submitLabel}
         </button>

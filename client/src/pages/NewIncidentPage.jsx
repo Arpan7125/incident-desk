@@ -13,7 +13,10 @@ export default function NewIncidentPage() {
   return (
     <div className="narrow">
       <title>Report an incident · IncidentDesk</title>
-      <h1>Report an incident</h1>
+      <header className="page-header">
+        <h1>Report an incident</h1>
+        <p className="page-header__lead">Share what you know now. You can add notes and change the details later.</p>
+      </header>
       <IncidentForm submitLabel="Report incident" onSubmit={handleSubmit} onCancel={() => navigate('/incidents')} />
     </div>
   );

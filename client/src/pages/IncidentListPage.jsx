@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
+import Icon from '../components/Icon.jsx';
 import IncidentTable from '../components/IncidentTable.jsx';
 import { SEVERITIES, STATUS_LABELS } from '../constants.js';
 import { useApiData } from '../hooks/useApiData.js';
@@ -63,17 +64,22 @@ export default function IncidentListPage() {
   return (
     <>
       <title>Incidents · IncidentDesk</title>
-      <h1>Incidents</h1>
+      <header className="page-header">
+        <h1>Incidents</h1>
+      </header>
 
       <div className="filters">
-        <input
-          type="search"
-          aria-label="Search incidents"
-          placeholder="Search title, service or owner"
-          maxLength={100}
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
-        />
+        <div className="search">
+          <Icon name="search" />
+          <input
+            type="search"
+            aria-label="Search incidents"
+            placeholder="Search title, service or owner"
+            maxLength={100}
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+        </div>
         <select
           aria-label="Status"
           value={searchParams.get('status') ?? ''}
@@ -125,7 +131,8 @@ export default function IncidentListPage() {
             <IncidentTable incidents={data.items} />
           ) : (
             <p className="card empty">
-              {hasFilters ? 'No incidents match these filters.' : 'There are no incidents on this page.'}
+              {hasFilters && 'No incidents match these filters.'}
+              {!hasFilters && (data.total === 0 ? 'No incidents yet.' : 'There are no incidents on this page.')}
             </p>
           )}
           <div className="pagination">

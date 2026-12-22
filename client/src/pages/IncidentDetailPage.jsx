@@ -4,9 +4,11 @@ import { api } from '../api/client.js';
 import { SeverityBadge, StatusBadge } from '../components/Badges.jsx';
 import CopySummaryButton from '../components/CopySummaryButton.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
+import Icon from '../components/Icon.jsx';
 import NoteForm from '../components/NoteForm.jsx';
 import StatusPanel from '../components/StatusPanel.jsx';
 import Timeline from '../components/Timeline.jsx';
+import WorkflowSteps from '../components/WorkflowSteps.jsx';
 import { useApiData } from '../hooks/useApiData.js';
 import { useAuthorName } from '../hooks/useAuthorName.js';
 import { formatDateTime, incidentDuration } from '../utils/format.js';
@@ -48,17 +50,18 @@ function IncidentDetail({ id }) {
   return (
     <>
       <title>{`${incident.title} · IncidentDesk`}</title>
-      <p>
-        <Link to="/incidents">← All incidents</Link>
-      </p>
+      <Link to="/incidents" className="back-link">
+        <Icon name="back" />
+        All incidents
+      </Link>
 
-      <div className="section-header">
+      <header className="page-header page-header--split">
         <div>
-          <h1>{incident.title}</h1>
           <p className="badges">
             <SeverityBadge severity={incident.severity} />
             <StatusBadge status={incident.status} />
           </p>
+          <h1>{incident.title}</h1>
         </div>
         <div className="actions">
           {isConfirmingDelete ? (
@@ -66,7 +69,13 @@ function IncidentDetail({ id }) {
               <button type="button" className="button button--danger" disabled={isDeleting} onClick={handleDelete}>
                 {isDeleting ? 'Deleting…' : 'Delete permanently'}
               </button>
-              <button type="button" className="button" disabled={isDeleting} onClick={() => setIsConfirmingDelete(false)}>
+              <button
+                type="button"
+                className="button"
+                autoFocus
+                disabled={isDeleting}
+                onClick={() => setIsConfirmingDelete(false)}
+              >
                 Keep it
               </button>
             </>
@@ -82,8 +91,10 @@ function IncidentDetail({ id }) {
             </>
           )}
         </div>
-      </div>
+      </header>
       {deleteError && <ErrorMessage error={deleteError} />}
+
+      <WorkflowSteps status={incident.status} />
 
       <div className="columns columns--detail">
         <div>
@@ -93,7 +104,7 @@ function IncidentDetail({ id }) {
             <dl className="facts">
               <div>
                 <dt>Service</dt>
-                <dd>{incident.service}</dd>
+                <dd className="code">{incident.service}</dd>
               </div>
               <div>
                 <dt>Owner</dt>
@@ -105,14 +116,14 @@ function IncidentDetail({ id }) {
               </div>
               <div>
                 <dt>{incident.resolvedAt ? 'Resolved after' : 'Running for'}</dt>
-                <dd>{incidentDuration(incident)}</dd>
+                <dd className="code">{incidentDuration(incident)}</dd>
               </div>
             </dl>
             {incident.status === 'resolved' && (
-              <>
+              <div className="root-cause">
                 <h3>Root cause</h3>
                 <p className="prose">{incident.rootCause}</p>
-              </>
+              </div>
             )}
           </section>
 

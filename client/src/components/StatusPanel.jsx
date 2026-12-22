@@ -29,7 +29,7 @@ export default function StatusPanel({ incident, author, onAuthorChange, onUpdate
   }
 
   return (
-    <section className="card">
+    <section className="card status-panel">
       <h2>Update status</h2>
       {error && <ErrorMessage error={error} />}
 

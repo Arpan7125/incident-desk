@@ -24,7 +24,9 @@ export default function EditIncidentPage() {
   return (
     <div className="narrow">
       <title>Edit incident · IncidentDesk</title>
-      <h1>Edit incident</h1>
+      <header className="page-header">
+        <h1>Edit incident</h1>
+      </header>
       <IncidentForm incident={incident} submitLabel="Save changes" onSubmit={handleSubmit} onCancel={goToIncident} />
     </div>
   );

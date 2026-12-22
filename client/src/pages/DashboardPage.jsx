@@ -10,6 +10,14 @@ import { formatDuration } from '../utils/format.js';
 
 const RECENT_LIMIT = 5;
 
+/** One sentence that answers "is anything on fire?" before any numbers. */
+function describeActivity({ active, activeBySeverity }) {
+  if (active === 0) return 'Nothing is active right now.';
+  const incidents = active === 1 ? '1 incident is active' : `${active} incidents are active`;
+  const critical = activeBySeverity.SEV1;
+  return `${incidents}, ${critical === 0 ? 'none' : critical} critical.`;
+}
+
 export default function DashboardPage() {
   const load = useCallback(async (signal) => {
     const [stats, recent] = await Promise.all([
@@ -27,6 +35,7 @@ export default function DashboardPage() {
   if (stats.total === 0) {
     return (
       <section className="card empty">
+        <title>Dashboard · IncidentDesk</title>
         <h1>No incidents yet</h1>
         <p>When something breaks, report it here and record what you do to fix it.</p>
         <Link to="/incidents/new" className="button button--primary">
@@ -38,7 +47,7 @@ export default function DashboardPage() {
 
   const tiles = [
     { label: 'Active incidents', value: stats.active },
-    { label: 'Active SEV1', value: stats.activeBySeverity.SEV1 },
+    { label: 'Active SEV1', value: stats.activeBySeverity.SEV1, isCritical: stats.activeBySeverity.SEV1 > 0 },
     { label: `Resolved, last ${stats.windowDays} days`, value: stats.resolvedInWindow },
     {
       label: 'Average time to resolve',
@@ -49,16 +58,27 @@ export default function DashboardPage() {
   return (
     <>
       <title>Dashboard · IncidentDesk</title>
-      <h1>Dashboard</h1>
+      <header className="page-header">
+        <h1>Dashboard</h1>
+        <p className="page-header__lead">{describeActivity(stats)}</p>
+      </header>
 
-      <dl className="tiles">
-        {tiles.map(({ label, value }) => (
-          <div key={label} className="card tile">
+      <dl className="card card--flush tiles">
+        {tiles.map(({ label, value, isCritical }) => (
+          <div key={label} className={isCritical ? 'tile tile--critical' : 'tile'}>
             <dt>{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
+
+      <section>
+        <div className="section-header">
+          <h2>Recent incidents</h2>
+          <Link to="/incidents">View all</Link>
+        </div>
+        <IncidentTable incidents={recent} />
+      </section>
 
       <div className="columns">
         <section className="card">
@@ -79,14 +99,6 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
-
-      <section>
-        <div className="section-header">
-          <h2>Recent incidents</h2>
-          <Link to="/incidents">View all</Link>
-        </div>
-        <IncidentTable incidents={recent} />
-      </section>
     </>
   );
 }

@@ -4,8 +4,8 @@ import { SeverityBadge, StatusBadge } from './Badges.jsx';
 
 export default function IncidentTable({ incidents }) {
   return (
-    <div className="table-wrap">
-      <table>
+    <div className="card card--flush">
+      <table className="incident-table">
         <thead>
           <tr>
             <th scope="col">Incident</th>
@@ -19,9 +19,10 @@ export default function IncidentTable({ incidents }) {
         <tbody>
           {incidents.map((incident) => (
             <tr key={incident._id}>
-              <td>
+              <td className="incident-table__title">
+                {/* CSS stretches this link over the row, so the whole row can be clicked. */}
                 <Link to={`/incidents/${incident._id}`}>{incident.title}</Link>
-                <div className="muted">{incident.service}</div>
+                <div className="code">{incident.service}</div>
               </td>
               <td>
                 <SeverityBadge severity={incident.severity} />
@@ -29,9 +30,9 @@ export default function IncidentTable({ incidents }) {
               <td>
                 <StatusBadge status={incident.status} />
               </td>
-              <td>{incident.owner}</td>
-              <td className="nowrap">{formatDateTime(incident.startedAt)}</td>
-              <td className="nowrap">{incidentDuration(incident)}</td>
+              <td className="incident-table__owner">{incident.owner}</td>
+              <td className="incident-table__started">{formatDateTime(incident.startedAt)}</td>
+              <td className="incident-table__duration code">{incidentDuration(incident)}</td>
             </tr>
           ))}
         </tbody>
