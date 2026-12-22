@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { SeverityBadge, StatusBadge } from '../components/Badges.jsx';
+import CopySummaryButton from '../components/CopySummaryButton.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
 import NoteForm from '../components/NoteForm.jsx';
 import StatusPanel from '../components/StatusPanel.jsx';
@@ -71,6 +72,7 @@ function IncidentDetail({ id }) {
             </>
           ) : (
             <>
+              <CopySummaryButton incident={incident} />
               <Link to={`/incidents/${id}/edit`} className="button">
                 Edit
               </Link>
