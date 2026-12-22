@@ -12,7 +12,8 @@ const serverUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017';
  */
 export function useTestDatabase() {
   const uri = new URL(serverUri);
-  uri.pathname = `/incident-desk-test-${randomUUID()}`;
+  // MongoDB Atlas allows at most 38 characters in a database name.
+  uri.pathname = `/incident-desk-test-${randomUUID().slice(0, 8)}`;
   const connect = () => connectDatabase(uri.href);
 
   beforeAll(connect);
