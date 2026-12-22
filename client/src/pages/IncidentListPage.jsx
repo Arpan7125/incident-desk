@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
+import Band from '../components/Band.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
 import Icon from '../components/Icon.jsx';
 import IncidentTable from '../components/IncidentTable.jsx';
@@ -64,64 +65,63 @@ export default function IncidentListPage() {
   return (
     <>
       <title>Incidents · IncidentDesk</title>
-      <header className="page-header">
+      <Band>
         <h1>Incidents</h1>
-      </header>
-
-      <div className="filters">
-        <div className="search">
-          <Icon name="search" />
-          <input
-            type="search"
-            aria-label="Search incidents"
-            placeholder="Search title, service or owner"
-            maxLength={100}
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-          />
+        <div className="filters">
+          <div className="search">
+            <Icon name="search" />
+            <input
+              type="search"
+              aria-label="Search incidents"
+              placeholder="Search title, service or owner"
+              maxLength={100}
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+          <select
+            aria-label="Status"
+            value={searchParams.get('status') ?? ''}
+            onChange={(event) => updateParams({ status: event.target.value, page: '' })}
+          >
+            <option value="">All statuses</option>
+            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Severity"
+            value={searchParams.get('severity') ?? ''}
+            onChange={(event) => updateParams({ severity: event.target.value, page: '' })}
+          >
+            <option value="">All severities</option>
+            {SEVERITIES.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Sort"
+            value={searchParams.get('sort') ?? 'newest'}
+            onChange={(event) => {
+              const { value } = event.target;
+              // Newest is the default, so it stays out of the URL.
+              updateParams({ sort: value === 'newest' ? '' : value, page: '' });
+            }}
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+          {hasFilters && (
+            <button type="button" className="button" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
         </div>
-        <select
-          aria-label="Status"
-          value={searchParams.get('status') ?? ''}
-          onChange={(event) => updateParams({ status: event.target.value, page: '' })}
-        >
-          <option value="">All statuses</option>
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Severity"
-          value={searchParams.get('severity') ?? ''}
-          onChange={(event) => updateParams({ severity: event.target.value, page: '' })}
-        >
-          <option value="">All severities</option>
-          {SEVERITIES.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Sort"
-          value={searchParams.get('sort') ?? 'newest'}
-          onChange={(event) => {
-            const { value } = event.target;
-            // Newest is the default, so it stays out of the URL.
-            updateParams({ sort: value === 'newest' ? '' : value, page: '' });
-          }}
-        >
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
-        {hasFilters && (
-          <button type="button" className="button" onClick={clearFilters}>
-            Clear filters
-          </button>
-        )}
-      </div>
+      </Band>
 
       {error && <ErrorMessage error={error} onRetry={reload} />}
       {!data && isLoading && <Loading />}
@@ -130,7 +130,7 @@ export default function IncidentListPage() {
           {data.items.length > 0 ? (
             <IncidentTable incidents={data.items} />
           ) : (
-            <p className="card empty">
+            <p className="empty">
               {hasFilters && 'No incidents match these filters.'}
               {!hasFilters && (data.total === 0 ? 'No incidents yet.' : 'There are no incidents on this page.')}
             </p>

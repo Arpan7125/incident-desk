@@ -1,14 +1,13 @@
 import { SEVERITIES } from '../constants.js';
-import { SeverityBadge } from './Badges.jsx';
 
-/** Radio buttons drawn as cards, so every severity and its meaning is visible at once. */
+/** Radio buttons drawn as large tiles, so every severity and its meaning is visible at once. */
 export default function SeverityPicker({ value, onChange }) {
   return (
     <fieldset className="severity-picker">
       <legend>Severity</legend>
       <div className="severity-picker__options">
         {SEVERITIES.map((severity) => (
-          <label key={severity.value} className="severity-picker__option">
+          <label key={severity.value} className={`severity-picker__option tone--${severity.value.toLowerCase()}`}>
             <input
               type="radio"
               name="severity"
@@ -16,7 +15,7 @@ export default function SeverityPicker({ value, onChange }) {
               checked={value === severity.value}
               onChange={onChange}
             />
-            <SeverityBadge severity={severity.value} />
+            <strong>{severity.label}</strong>
             <span>{severity.meaning}</span>
           </label>
         ))}

@@ -1,13 +1,13 @@
 import Icon from './Icon.jsx';
 
-/** Grey placeholder blocks, so the page does not jump when the data arrives. */
+/** Grey placeholder blocks, shown while the data loads. */
 export function Loading() {
   return (
     <div className="skeleton" role="status">
       <span className="visually-hidden">Loading…</span>
-      <div className="skeleton__title" />
-      <div className="skeleton__block" />
-      <div className="skeleton__block" />
+      <div />
+      <div />
+      <div />
     </div>
   );
 }

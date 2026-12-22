@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
+import Band from '../components/Band.jsx';
 import { ErrorMessage, Loading } from '../components/Feedback.jsx';
 import IncidentForm from '../components/IncidentForm.jsx';
 import { useApiData } from '../hooks/useApiData.js';
@@ -11,8 +12,16 @@ export default function EditIncidentPage() {
   const load = useCallback((signal) => api.getIncident(id, signal), [id]);
   const { data: incident, error, reload } = useApiData(load);
 
-  if (error) return <ErrorMessage error={error} onRetry={reload} />;
-  if (!incident) return <Loading />;
+  if (!incident) {
+    return (
+      <>
+        <Band>
+          <h1>Edit incident</h1>
+        </Band>
+        {error ? <ErrorMessage error={error} onRetry={reload} /> : <Loading />}
+      </>
+    );
+  }
 
   const goToIncident = () => navigate(`/incidents/${id}`, { replace: true });
 
@@ -22,12 +31,12 @@ export default function EditIncidentPage() {
   }
 
   return (
-    <div className="narrow">
-      <title>Edit incident · IncidentDesk</title>
-      <header className="page-header">
-        <h1>Edit incident</h1>
-      </header>
-      <IncidentForm incident={incident} submitLabel="Save changes" onSubmit={handleSubmit} onCancel={goToIncident} />
-    </div>
+    <IncidentForm
+      title="Edit incident"
+      incident={incident}
+      submitLabel="Save changes"
+      onSubmit={handleSubmit}
+      onCancel={goToIncident}
+    />
   );
 }

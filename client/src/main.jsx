@@ -1,8 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import '@fontsource-variable/ibm-plex-sans';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/archivo/wdth.css';
 import App from './App.jsx';
 import './styles.css';
 
