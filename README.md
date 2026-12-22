@@ -10,7 +10,7 @@ When a service breaks, the facts usually end up scattered across chat messages. 
 - **Follow a defined workflow:** open, investigating, monitoring, resolved. A resolved incident can be reopened.
 - **Require a root cause** before an incident can be resolved.
 - **Keep a timeline:** status changes are recorded automatically and responders add notes.
-- **Find incidents** by searching title, service or owner, filtering by status and severity, and paging through results. Filters are kept in the URL, so a filtered view can be shared.
+- **Find incidents** by searching title, service or owner, filtering by status and severity, sorting by start time (newest or oldest first), and paging through results. Filters are kept in the URL, so a filtered view can be shared.
 - **See a dashboard** with active incidents, average time to resolve, and the most affected services in the last 30 days.
 - **Edit or delete** an incident, with a confirmation step before deleting.
 
@@ -128,7 +128,7 @@ The React screens were checked in a real browser during development: reporting, 
 | --- | --- | --- |
 | GET | `/api/health` | Server and database status |
 | GET | `/api/stats` | Dashboard numbers |
-| GET | `/api/incidents` | List. Query: `search`, `status`, `severity`, `page`, `limit` |
+| GET | `/api/incidents` | List. Query: `search`, `status`, `severity`, `sort`, `page`, `limit` |
 | POST | `/api/incidents` | Report an incident |
 | GET | `/api/incidents/:id` | One incident with its timeline |
 | PATCH | `/api/incidents/:id` | Edit details |
