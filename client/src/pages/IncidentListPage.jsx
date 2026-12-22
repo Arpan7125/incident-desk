@@ -98,6 +98,18 @@ export default function IncidentListPage() {
             </option>
           ))}
         </select>
+        <select
+          aria-label="Sort"
+          value={searchParams.get('sort') ?? 'newest'}
+          onChange={(event) => {
+            const { value } = event.target;
+            // Newest is the default, so it stays out of the URL.
+            updateParams({ sort: value === 'newest' ? '' : value, page: '' });
+          }}
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
         {hasFilters && (
           <button type="button" className="button" onClick={clearFilters}>
             Clear filters

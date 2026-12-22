@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SEVERITIES, STATUSES } from '../constants/incident.js';
+import { SEVERITIES, SORT_ORDERS, STATUSES } from '../constants/incident.js';
 
 // Allows for small clock differences between the browser and the server.
 const CLOCK_SKEW_MS = 60_000;
@@ -70,6 +70,9 @@ export const listQuerySchema = z.object({
     // MongoDB cannot run a pattern that contains a null character.
     .refine((text) => !text.includes('\0'), 'Search contains an invalid character')
     .optional(),
+  sort: z
+    .enum(SORT_ORDERS, { error: `Sort must be one of: ${SORT_ORDERS.join(', ')}` })
+    .default('newest'),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });

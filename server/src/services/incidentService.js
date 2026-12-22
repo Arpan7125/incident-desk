@@ -8,7 +8,7 @@ function assertFound(incident) {
   return incident;
 }
 
-export async function listIncidents({ status, severity, search, page, limit }) {
+export async function listIncidents({ status, severity, search, sort, page, limit }) {
   const filter = {};
   if (status) filter.status = status;
   if (severity) filter.severity = severity;
@@ -17,11 +17,13 @@ export async function listIncidents({ status, severity, search, page, limit }) {
     filter.$or = [{ title: pattern }, { service: pattern }, { owner: pattern }];
   }
 
+  const direction = sort === 'oldest' ? 1 : -1;
+
   const [items, total] = await Promise.all([
     Incident.find(filter)
       .select('-timeline -description -rootCause')
       // _id breaks ties, so an incident never shows on two pages.
-      .sort({ startedAt: -1, _id: -1 })
+      .sort({ startedAt: direction, _id: direction })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),

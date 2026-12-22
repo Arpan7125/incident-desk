@@ -77,6 +77,31 @@ describe('listing incidents', () => {
     expect(body.items[0]).not.toHaveProperty('timeline');
   });
 
+  it('returns the oldest first when asked', async () => {
+    await createIncident({ title: 'Newer', startedAt: '2025-01-02T10:00:00Z' });
+    await createIncident({ title: 'Older', startedAt: '2025-01-01T10:00:00Z' });
+
+    const { body } = await request(app).get('/api/incidents?sort=oldest');
+
+    expect(body.items.map(({ title }) => title)).toEqual(['Older', 'Newer']);
+  });
+
+  it('returns the newest first when asked', async () => {
+    await createIncident({ title: 'Older', startedAt: '2025-01-01T10:00:00Z' });
+    await createIncident({ title: 'Newer', startedAt: '2025-01-02T10:00:00Z' });
+
+    const { body } = await request(app).get('/api/incidents?sort=newest');
+
+    expect(body.items.map(({ title }) => title)).toEqual(['Newer', 'Older']);
+  });
+
+  it('rejects an unknown sort order', async () => {
+    const response = await request(app).get('/api/incidents?sort=random');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details[0].field).toBe('sort');
+  });
+
   it('combines filters', async () => {
     await createIncident({ title: 'Match', severity: 'SEV1' });
     await createIncident({ title: 'Wrong severity', severity: 'SEV4' });
