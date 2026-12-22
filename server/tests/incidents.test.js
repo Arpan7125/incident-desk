@@ -162,6 +162,65 @@ describe('reading, editing and deleting one incident', () => {
     expect(response.status).toBe(400);
   });
 
+  it('does not let an edit change the status', async () => {
+    const { _id } = await createIncident({ title: 'Original title' });
+
+    const response = await request(app)
+      .patch(`/api/incidents/${_id}`)
+      .send({ title: 'New title', status: 'resolved' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details[0].field).toBe('body');
+    expect(response.body.error.details[0].message).toContain('status');
+    const saved = await Incident.findById(_id);
+    expect(saved.status).toBe('open');
+    expect(saved.resolvedAt).toBeNull();
+    expect(saved.title).toBe('Original title');
+  });
+
+  it('does not let an edit change the start time', async () => {
+    const { _id, startedAt } = await createIncident({ title: 'Original title' });
+    const otherStart = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
+
+    const response = await request(app)
+      .patch(`/api/incidents/${_id}`)
+      .send({ title: 'New title', startedAt: otherStart });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details[0].field).toBe('body');
+    const saved = await Incident.findById(_id);
+    expect(saved.startedAt.toISOString()).toBe(startedAt);
+    expect(saved.title).toBe('Original title');
+  });
+
+  it('rejects a title longer than 120 characters', async () => {
+    const { _id, title } = await createIncident();
+
+    const response = await request(app).patch(`/api/incidents/${_id}`).send({ title: 'x'.repeat(121) });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details[0].field).toBe('title');
+    expect((await Incident.findById(_id)).title).toBe(title);
+  });
+
+  it('accepts a title of exactly 120 characters', async () => {
+    const { _id } = await createIncident();
+    const title = 'x'.repeat(120);
+
+    const response = await request(app).patch(`/api/incidents/${_id}`).send({ title });
+
+    expect(response.status).toBe(200);
+    expect(response.body.title).toBe(title);
+  });
+
+  it('answers 404 when editing an unknown incident', async () => {
+    const response = await request(app)
+      .patch(`/api/incidents/${UNKNOWN_ID}`)
+      .send({ severity: 'SEV1' });
+
+    expect(response.status).toBe(404);
+  });
+
   it('deletes an incident', async () => {
     const { _id } = await createIncident();
 
