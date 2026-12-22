@@ -31,7 +31,7 @@ When a service breaks, the facts usually end up scattered across chat messages. 
 | Frontend | React 19, React Router 7, Vite, plain CSS |
 | Backend | Node.js, Express 5, Zod, Helmet, CORS |
 | Database | MongoDB 7 with Mongoose 9 |
-| Testing | Vitest, Supertest, mongodb-memory-server |
+| Testing | Vitest, Supertest |
 | Tooling | npm workspaces, ESLint, Docker Compose, GitHub Actions |
 
 ## Architecture
@@ -116,7 +116,9 @@ npm test
 npm run lint
 ```
 
-The API tests run against a real, temporary MongoDB, so they do not touch your data. The first run downloads a MongoDB binary (several hundred MB), so it can take a few minutes. They cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers and database outages.
+MongoDB must be running (`docker compose up -d`). The API tests use a real MongoDB, but each test file creates its own database with a random name and drops it afterwards, so your data is not touched. Set `TEST_MONGODB_URI` to use a server other than `localhost:27017`.
+
+The tests cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers and database outages.
 
 The React screens were checked in a real browser during development: reporting, updating, resolving, reopening, deleting, search and filters, error states, and a 390px wide mobile view. Those browser checks are not part of the repository.
 

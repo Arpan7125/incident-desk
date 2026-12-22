@@ -1,25 +1,29 @@
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 
-/** Gives a test file its own temporary MongoDB, emptied after each test. */
-export function useTestDatabase() {
-  let mongo;
+const serverUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017';
 
-  beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
-    await connectDatabase(mongo.getUri());
-  });
+/**
+ * Gives a test file its own new database, emptied after each test and dropped
+ * at the end. The random name keeps the tests away from real data.
+ * Returns a function that connects to that database again.
+ */
+export function useTestDatabase() {
+  const uri = new URL(serverUri);
+  uri.pathname = `/incident-desk-test-${randomUUID()}`;
+  const connect = () => connectDatabase(uri.href);
+
+  beforeAll(connect);
 
   afterEach(async () => {
-    await mongoose.connection.db.dropDatabase();
+    await mongoose.connection.dropDatabase();
   });
 
-  afterAll(async () => {
-    await disconnectDatabase();
-    await mongo?.stop();
-  });
+  afterAll(disconnectDatabase);
+
+  return connect;
 }
 
 export function buildIncident(overrides = {}) {

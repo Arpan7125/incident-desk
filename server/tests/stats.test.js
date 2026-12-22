@@ -9,7 +9,7 @@ const app = createApp();
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
-useTestDatabase();
+const connectToTestDatabase = useTestDatabase();
 
 describe('GET /api/stats', () => {
   it('returns zeros when there are no incidents', async () => {
@@ -50,12 +50,11 @@ describe('service health', () => {
   });
 
   it('answers 503 while the database is down', async () => {
-    const { host, port } = mongoose.connection;
     await mongoose.disconnect();
 
     const health = await request(app).get('/api/health');
     const incidents = await request(app).get('/api/incidents');
-    await mongoose.connect(`mongodb://${host}:${port}/`);
+    await connectToTestDatabase();
 
     expect(health.status).toBe(503);
     expect(incidents.status).toBe(503);
