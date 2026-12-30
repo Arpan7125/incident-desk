@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
+import { env } from '../config/env.js';
 import { SEVERITIES, STATUSES, TIMELINE_TYPES } from '../constants/incident.js';
+import { sandboxPlugin } from '../demo/sandboxPlugin.js';
 
 const timelineEntrySchema = new mongoose.Schema({
   type: { type: String, enum: TIMELINE_TYPES, default: 'note' },
@@ -28,5 +30,7 @@ const incidentSchema = new mongoose.Schema(
 // The list page always sorts by start time, usually within one status.
 incidentSchema.index({ status: 1, startedAt: -1 });
 incidentSchema.index({ startedAt: -1 });
+
+if (env.demo) incidentSchema.plugin(sandboxPlugin);
 
 export const Incident = mongoose.model('Incident', incidentSchema);

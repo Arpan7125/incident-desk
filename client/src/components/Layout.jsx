@@ -43,6 +43,12 @@ export default function Layout() {
           </Link>
         </div>
       </header>
+      {import.meta.env.VITE_DEMO === 'true' && (
+        <p className="demo-note">
+          This is a demo with made-up incidents. Try anything: only you can see your changes, and they are
+          deleted after about two hours.
+        </p>
+      )}
       <main id="main" className="main" tabIndex={-1}>
         <Outlet />
       </main>

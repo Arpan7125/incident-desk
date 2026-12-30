@@ -115,6 +115,20 @@ npm run build
 npm start
 ```
 
+## Public demo
+
+`DEMO_MODE=true` makes the app safe to put online without a login:
+
+- Each visitor gets a private copy of the sample incidents, found by a random cookie. Every query is limited to that copy, and a query outside one is refused.
+- A copy is replaced after two hours, and allows 200 changes. The app keeps at most 200 copies and removes the oldest first.
+
+The `Dockerfile` builds this demo: the app and a throwaway MongoDB in one container, which starts empty each time. It is not meant for real data.
+
+```bash
+docker build -t incident-desk-demo .
+docker run --rm -p 10000:10000 incident-desk-demo
+```
+
 ## Testing
 
 ```bash
@@ -124,7 +138,7 @@ npm run lint
 
 MongoDB must be running (`docker compose up -d`). The API tests use a real MongoDB, but each test file creates its own database with a random name and drops it afterwards, so your data is not touched. Set `TEST_MONGODB_URI` to use a server other than `localhost:27017`.
 
-The tests cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers and database outages.
+The tests cover each workflow, validation failures, search and filters, status rules (including two simultaneous updates), dashboard numbers, database outages, and that demo visitors cannot see or change each other's data. GitHub Actions also builds the demo container and uses it with 512 MB of memory, the size of a free host.
 
 The React screens were checked in a real browser during development: reporting, updating, resolving, reopening, deleting, search and filters, error states, and page widths from 320px to 1280px. The pages were also scanned with axe-core in the light and dark themes, which found no accessibility violations. Those browser checks are not part of the repository.
 
@@ -152,7 +166,7 @@ Status codes used: `400` invalid input, `404` not found, `409` status change not
 
 ## Known limitations
 
-- There is no login. Names are typed by the user, so this is only suitable for a trusted, private network.
+- There is no login. Outside demo mode, names are typed by the user, so this is only suitable for a trusted, private network.
 - There is no rate limiting.
 - Screens do not update live; reload to see another person's changes.
 - A status change made from an out-of-date screen still goes through if that step is still allowed. The server compares the status with the one it has just read, not with the one the user was looking at.

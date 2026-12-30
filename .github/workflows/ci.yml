@@ -26,3 +26,27 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Runs the demo with the memory of a free host.
+  demo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t demo .
+      - run: docker run -d --name demo --memory 512m --memory-swap 512m -p 10000:10000 demo
+      - name: Use the demo as two visitors
+        run: |
+          url=http://localhost:10000
+          timeout 90 bash -c "until curl -sf $url/api/health; do sleep 1; done"
+          curl -sf -c ann $url/ | grep -q '<div id="root">'
+          curl -sf -c ben $url/ > /dev/null
+          curl -sf -b ann $url/api/incidents | grep -q '"total":6'
+          curl -sf -b ann -H 'Content-Type: application/json' $url/api/incidents \
+            -d '{"title":"T","description":"D","service":"S","severity":"SEV4","owner":"Ann","startedAt":"2026-01-01T00:00:00Z"}'
+          curl -sf -b ann $url/api/incidents | grep -q '"total":7'
+          curl -sf -b ben $url/api/incidents | grep -q '"total":6'
+          for i in $(seq 250); do curl -sf $url/api/stats > /dev/null; done
+          docker stats --no-stream demo
+          curl -sf $url/api/health
+      - if: failure()
+        run: docker logs demo

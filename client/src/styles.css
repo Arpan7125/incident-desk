@@ -1177,3 +1177,13 @@ legend {
     transition: none !important;
   }
 }
+
+/* Only on the public demo. */
+.demo-note {
+  margin: 0;
+  padding: 10px var(--gutter);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-small);
+  text-align: center;
+}
