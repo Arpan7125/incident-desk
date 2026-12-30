@@ -18,7 +18,6 @@ COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/client/dist client/dist
 COPY server server
 COPY demo-start.sh ./
-RUN mkdir -p /tmp/db && chown mongodb:mongodb /tmp/db
 USER mongodb
 ENV NODE_ENV=production DEMO_MODE=true PORT=10000
 EXPOSE 10000
