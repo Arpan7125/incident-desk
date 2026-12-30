@@ -27,13 +27,13 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Runs the demo with the memory of a free host.
+  # Runs the demo like a free host does: little memory, and an empty /tmp.
   demo:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - run: docker build -t demo .
-      - run: docker run -d --name demo --memory 512m --memory-swap 512m -p 10000:10000 demo
+      - run: docker run -d --name demo --tmpfs /tmp --memory 512m --memory-swap 512m -p 10000:10000 demo
       - name: Use the demo as two visitors
         run: |
           url=http://localhost:10000
