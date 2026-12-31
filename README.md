@@ -2,6 +2,8 @@
 
 A small incident tracker for engineering teams, built with the MERN stack.
 
+**[Try the live demo](https://incident-desk-5qf0.onrender.com)** with made-up incidents. You get your own copy, so change anything. It runs on a free host that sleeps when nobody is using it, so the first visit can take about a minute.
+
 When a service breaks, the facts usually end up scattered across chat messages. IncidentDesk keeps them in one place: what broke, how severe it is, who owns it, what was tried and when, what the root cause was, and how long the fix took.
 
 ## Features
