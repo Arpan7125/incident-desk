@@ -24,9 +24,13 @@ async function start() {
       await disconnectDatabase();
       process.exit(0);
     });
+    server.closeIdleConnections();
+    // Proxies keep connections open. Give running requests a moment, then go.
+    setTimeout(() => server.closeAllConnections(), 8000).unref();
+    setTimeout(() => process.exit(1), 12_000).unref();
   };
-  process.on('SIGINT', shutDown);
-  process.on('SIGTERM', shutDown);
+  process.once('SIGINT', shutDown);
+  process.once('SIGTERM', shutDown);
 }
 
 start();
