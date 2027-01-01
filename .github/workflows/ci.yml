@@ -48,5 +48,15 @@ jobs:
           for i in $(seq 250); do curl -sf $url/api/stats > /dev/null; done
           docker stats --no-stream demo
           curl -sf $url/api/health
+      # Proxies keep connections open. A demo that waits for them neither answers nor lets a new copy start.
+      - name: Stop while somebody is still connected
+        run: |
+          exec 3<> /dev/tcp/127.0.0.1/10000
+          printf 'POST /api/incidents HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 50\r\n\r\n{' >&3
+          sleep 1
+          start=$SECONDS
+          docker stop --time 60 demo
+          echo "Stopped after $((SECONDS - start)) seconds"
+          test $((SECONDS - start)) -lt 15
       - if: failure()
         run: docker logs demo
